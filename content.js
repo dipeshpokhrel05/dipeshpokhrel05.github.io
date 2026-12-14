@@ -3,7 +3,7 @@ window.SITE = {
   name: "Dipesh Pokhrel", role: "Senior Data & AI Engineer",
   headline: "Data platforms built to change business results",
   intro: "Azure, Databricks and Power BI across sales, finance, supply chain and marketing.",
-  github: "https://github.com/dipeshpokhrel05", linkedin: "[LinkedIn URL]", email: "[your email]",
+  github: "https://github.com/dipeshpokhrel05", linkedin: "https://www.linkedin.com/in/dipesh-pokhrel/", email: "dipeshpokhrel05@gmail.com",
   results: [["25%","lower cloud costs"],["50+","automated reports"],["40%","faster DB2 ingestion"]],
   // File names in the projects folder (without .js), in the order shown
   projectFiles: ["managed-data-platform","platform-accelerator","customer-intelligence","uplift-poc"],
