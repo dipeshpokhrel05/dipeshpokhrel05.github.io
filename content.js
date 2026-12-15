@@ -8,5 +8,5 @@ window.SITE = {
   // File names in the projects folder (without .js), in the order shown
   projectFiles: ["managed-data-platform","platform-accelerator","customer-intelligence","uplift-poc"],
   more: [["Webshop search ranking","Average click position improved from 16.0 to 5.5."],["Vehicle colour detection","Computer vision internship project."]],
-  experience: [["Jan 2025 – Oct 2026","Senior Data & AI Engineer, Plieger Group"],["Sep 2023 – Dec 2024","Data Engineer, Plieger"],["Sep 2022 – Sep 2023","Junior Data Engineer, Plieger BI Team"],["Jan – Jun 2022","AI/ML Intern, Inspiring Lab"]]
+  experience: [["Jan 2025 – Oct 2026","Senior Data & AI Engineer, Plieger"],["Sep 2023 – Dec 2024","Data Engineer, Plieger"],["Sep 2022 – Sep 2023","Junior Data Engineer, Plieger"],["Jan – Jun 2022","AI/ML Intern, Inspiring Lab"]]
 };
