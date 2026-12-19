@@ -111,7 +111,6 @@
     const companies = Array.from(new Set(site.experience.map(function (item) {
       return item[1].split(",").pop().trim().replace(/\s+BI Team$/, "");
     })));
-    const cv = site.cv ? `<a class="about-cta secondary" href="${escapeHtml(safeHref(site.cv))}" download>Download CV</a>` : "";
     const flow = site.architecture.stages.map(function (stage) {
       return `<span>${escapeHtml(stage.title)}</span>`;
     }).join('<span class="flow-arrow" aria-hidden="true">→</span>');
@@ -126,7 +125,6 @@
             <div class="about-cta-row">
               <a class="about-cta primary" href="#projects">View projects</a>
               <a class="about-cta secondary" href="#contact">Get in touch</a>
-              ${cv}
             </div>
           </div>
         </div>

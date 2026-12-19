@@ -4,7 +4,6 @@ window.SITE = {
   headline: "Data platforms built to change business results",
   intro: "Azure, Databricks and Power BI across sales, finance, supply chain and marketing.",
   about: "I have 4+ years of experience building Azure and Databricks solutions across sales, finance, supply chain and marketing. I enjoy turning complex data landscapes into governed, dependable platforms that make day-to-day decisions easier. In my current role, I also lead and mentor a team of three engineers in Nepal.",
-  cv: "cv.pdf",
   github: "https://github.com/dipeshpokhrel05", linkedin: "https://www.linkedin.com/in/dipesh-pokhrel/", email: "dipeshpokhrel05@gmail.com",
   results: [["25%","lower cloud costs"],["4","business domains on one warehouse"],["40%","faster DB2 ingestion"],["50+","automated reports"]],
   // File names in the projects folder (without .js), in the order shown
