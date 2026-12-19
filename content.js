@@ -9,7 +9,10 @@ window.SITE = {
   results: [["25%","lower cloud costs"],["4","business domains on one warehouse"],["40%","faster DB2 ingestion"],["50+","automated reports"]],
   // File names in the projects folder (without .js), in the order shown
   projectFiles: ["managed-data-platform","platform-accelerator","customer-intelligence","uplift-poc"],
-  more: [["Webshop search ranking","Average click position improved from 16.0 to 5.5."],["Vehicle colour detection","Computer vision internship project using FastAPI."]],
+  more: [
+    { title: "Webshop search ranking", description: "Average click position improved from 16.0 to 5.5.", category: "data", tags: ["Search", "Ranking"] },
+    { title: "Vehicle colour detection", description: "Computer vision internship project using FastAPI.", category: "ai", tags: ["Computer vision", "FastAPI"] }
+  ],
   architecture: {
     intro: "JDE ERP, VISMA, DB2 and flat files feed a governed lakehouse and star-schema warehouse, with analytics and delivery destinations for business teams.",
     stages: [

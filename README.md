@@ -10,4 +10,4 @@ This is a static, GitHub Pages-friendly portfolio. The page layout and styles li
 - Optional project images can be placed in `images/` and referenced with a relative path such as `images/project-diagram.png`.
 - Set a project's `link` to a public demo or repository when one is available; leave it empty otherwise.
 
-The site includes responsive layouts, keyboard-visible focus states, reduced-motion support, expandable case studies, a mobile navigation menu and a persisted light/dark theme preference.
+The page follows the reference homepage structure: profile and highlights, organizations and toolkit, flagship and featured projects, tabbed additional work, contact and footer. It includes a persisted light/dark theme preference and expandable case-study details.

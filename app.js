@@ -37,182 +37,197 @@
     return `<a class="${escapeHtml(className || "")}" href="${escapeHtml(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${escapeHtml(label)}</a>`;
   }
 
-  function socialLink(value, label, mark) {
+  function iconLink(value, label, icon) {
     const href = safeHref(value);
     if (!href) return "";
-    return `<a class="icon-link" href="${escapeHtml(href)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">${escapeHtml(mark)}</span></a>`;
+    return `<a class="icon-link" href="${escapeHtml(href)}" aria-label="${escapeHtml(label)}" title="${escapeHtml(label)}" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">${escapeHtml(icon)}</span></a>`;
   }
 
-  function renderTags(tags) {
+  function renderTags(tags, className) {
     if (!Array.isArray(tags) || tags.length === 0) return "";
-    return `<div class="tag-list" aria-label="Technologies">${tags.map(function (tag) {
+    return `<div class="${escapeHtml(className || "tag-list")}">${tags.map(function (tag) {
       return `<span class="tag">${escapeHtml(tag)}</span>`;
     }).join("")}</div>`;
   }
 
-  function renderProject(project, index, featured) {
-    const flow = Array.isArray(project.flow) ? project.flow : [];
-    const imagePath = safeHref(project.image);
-    const visualContent = imagePath
-      ? `<img src="${escapeHtml(imagePath)}" alt="${escapeHtml(project.imageAlt || project.title)}" loading="lazy">`
-      : `<div class="project-flow-label">Delivery flow</div><div class="project-flow">${flow.map(function (step, stepIndex) {
-        return `<span class="project-flow-step"><b>${String(stepIndex + 1).padStart(2, "0")}</b>${escapeHtml(step)}</span>`;
-      }).join("")}</div>`;
+  function renderProjectDetails(project) {
     const role = project.role ? `<p><strong>My role.</strong> ${escapeHtml(project.role)}</p>` : "";
-    const flowList = flow.length
-      ? `<p><strong>Delivery flow.</strong> ${flow.map(escapeHtml).join(" → ")}</p>`
+    const flow = Array.isArray(project.flow) && project.flow.length
+      ? `<p><strong>Delivery flow.</strong> ${project.flow.map(escapeHtml).join(" → ")}</p>`
       : "";
-    const details = role || flowList
-      ? `<details class="project-details"><summary>Read the case study</summary><div class="project-detail">${role}${flowList}</div></details>`
+    if (!role && !flow) return "";
+    return `<details class="project-details"><summary>Read the case study</summary><div class="project-detail">${role}${flow}</div></details>`;
+  }
+
+  function renderProject(project, index, featured) {
+    const imagePath = safeHref(project.image);
+    const image = imagePath
+      ? `<img class="${featured ? "flagship-image" : "featured-project-image"}" src="${escapeHtml(imagePath)}" alt="${escapeHtml(project.imageAlt || project.title)}" loading="lazy">`
       : "";
-    const link = project.link ? externalLink(project.link, "View project ↗", "text-link") : "";
+    const tags = renderTags(project.tags, featured ? "flagship-tags" : "featured-project-tags");
+    const link = project.link ? externalLink(project.link, "Project link →", "project-link") : "";
+    const label = project.type === "poc" ? "Proof of concept" : featured ? "Featured project" : `Project ${String(index + 1).padStart(2, "0")}`;
 
     return `<article class="${featured ? "flagship-card" : "featured-project-card"}">
-      <div class="project-media">${visualContent}</div>
-      <div class="project-content">
+      ${image}
+      <div class="${featured ? "flagship-body" : "featured-project-content"}">
         <div class="project-copy">
-          <p class="project-kicker">${project.type === "poc" ? "AI & proof of concept" : featured ? "Featured project" : `Case study ${String(index + 1).padStart(2, "0")}`}</p>
+          <p class="project-kicker">${escapeHtml(label)}</p>
           <h3>${escapeHtml(project.title)}</h3>
           <p class="project-summary">${escapeHtml(project.summary)}</p>
-          ${renderTags(project.tags)}
+          ${tags}
         </div>
-        <dl class="project-outcome">
-          <div><dt>Business outcome</dt><dd>${escapeHtml(project.outcome)}</dd></div>
+        <dl class="project-metrics">
+          <div class="project-metric"><dt>Outcome</dt><dd>${escapeHtml(project.outcome)}</dd></div>
         </dl>
-        ${details}
+        ${renderProjectDetails(project)}
         ${link ? `<div class="project-links">${link}</div>` : ""}
       </div>
     </article>`;
   }
 
-  function renderList(items, renderItem) {
-    return Array.isArray(items) ? items.map(renderItem).join("") : "";
+  function renderMoreCard(item) {
+    const status = item.status ? `<span class="status-label">${escapeHtml(item.status)}</span>` : "";
+    const tags = renderTags(item.tags, "other-tags");
+    const hidden = item.category === "data" ? "" : " hidden";
+    return `<article class="other-project-card" data-work-category="${escapeHtml(item.category)}"${hidden}>
+      ${status}<h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.description)}</p>${tags}
+    </article>`;
   }
 
   function renderHeader() {
-    return `<header class="site-header">
-      <nav class="navbar" aria-label="Main navigation">
-        <a class="navbar-logo" href="#top" aria-label="${escapeHtml(site.name)} home">${escapeHtml(site.name)}</a>
-        <div class="nav-panel" id="nav-panel">
-          <div class="nav-links">
-            <a href="#about">About</a><a href="#projects">Projects</a><a href="#expertise">Expertise</a><a href="#experience">Experience</a><a href="#contact">Contact</a>
-          </div>
-        </div>
-        <div class="navbar-right">
-          <button class="theme-toggle" type="button" aria-label="Switch to dark theme" title="Switch theme">☾</button>
-          ${socialLink(`mailto:${site.email}`, "Email", "✉")}
-          ${socialLink(site.linkedin, "LinkedIn", "in")}
-          ${socialLink(site.github, "GitHub", "GH")}
-        </div>
-        <button class="menu-toggle" type="button" aria-label="Open navigation menu" aria-expanded="false" aria-controls="nav-panel">☰</button>
-      </nav>
+    return `<header class="navbar">
+      <a class="navbar-logo" href="#top" aria-label="${escapeHtml(site.name)} home">${escapeHtml(site.name)}</a>
+      <div class="navbar-right">
+        <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
+        ${iconLink(`mailto:${site.email}`, "Email", "✉")}
+        ${iconLink(site.linkedin, "LinkedIn", "in")}
+        ${iconLink(site.github, "GitHub", "GH")}
+      </div>
     </header>`;
   }
 
   function renderAbout() {
-    const cv = site.cv ? `<a class="button" href="${escapeHtml(safeHref(site.cv))}" download>Download CV <span aria-hidden="true">↓</span></a>` : "";
-    return `<section class="about-me" id="top" aria-labelledby="hero-title">
-      <div class="about-container" id="about">
+    const companies = Array.from(new Set(site.experience.map(function (item) {
+      return item[1].split(",").pop().trim().replace(/\s+BI Team$/, "");
+    })));
+    const cv = site.cv ? `<a class="about-cta secondary" href="${escapeHtml(safeHref(site.cv))}" download>Download CV</a>` : "";
+    const flow = site.architecture.stages.map(function (stage) {
+      return `<span>${escapeHtml(stage.title)}</span>`;
+    }).join('<span class="flow-arrow" aria-hidden="true">→</span>');
+
+    return `<section class="about-me" id="top">
+      <div class="about-container">
         <div class="about-hero">
           <div class="about-intro">
             <p class="about-kicker">${escapeHtml(site.role)}</p>
-            <h1 class="about-title" id="hero-title">${escapeHtml(site.headline)}</h1>
+            <h1 class="about-title">${escapeHtml(site.headline)}</h1>
             <p class="about-lead">${escapeHtml(site.intro)}</p>
             <div class="about-cta-row">
-              <a class="about-cta primary" href="#projects">View projects <span aria-hidden="true">↘</span></a>
+              <a class="about-cta primary" href="#projects">View projects</a>
               <a class="about-cta secondary" href="#contact">Get in touch</a>
               ${cv}
             </div>
           </div>
         </div>
-        <div class="proof-grid" aria-label="Selected outcomes">
-          ${renderList(site.results, function (item) {
-            return `<article class="proof-card"><h3>${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p></article>`;
-          })}
+        <div class="proof-grid">
+          ${site.results.map(function (result) {
+            return `<article class="proof-card"><h3>${escapeHtml(result[0])}</h3><p>${escapeHtml(result[1])}</p></article>`;
+          }).join("")}
         </div>
         <div class="about-details">
           <p>${escapeHtml(site.about)}</p>
-          <p><strong>Focus:</strong> governed data platforms, analytics engineering and applied AI that turn complex data into useful decisions.</p>
+          <div class="platform-summary">
+            <p><strong>Platform architecture:</strong> ${escapeHtml(site.architecture.intro)}</p>
+            <div class="architecture-flow" aria-label="Platform stages">${flow}</div>
+          </div>
+        </div>
+        <div class="companies-strip">
+          <p class="companies-title">Experience includes</p>
+          <div class="companies-grid">${companies.map(function (company) {
+            return `<div class="company-logo-card">${escapeHtml(company)}</div>`;
+          }).join("")}</div>
+        </div>
+        <div class="experience-strip">
+          <h3>Experience</h3>
+          <ul class="experience-list">${site.experience.map(function (item) {
+            return `<li><span>${escapeHtml(item[0])}</span><strong>${escapeHtml(item[1])}</strong></li>`;
+          }).join("")}</ul>
+        </div>
+        <div class="skills-columns">
+          ${site.skills.map(function (skill) {
+            return `<article class="skills-card"><h4>${escapeHtml(skill.category)}</h4><p>${skill.items.map(escapeHtml).join(", ")}.</p></article>`;
+          }).join("")}
         </div>
       </div>
     </section>`;
   }
 
-  function renderArchitecture() {
-    return `<section class="platform-section" id="platform">
-      <div class="section-heading"><div><p class="section-kicker">Platform architecture</p><h2>One flow, governed end to end</h2></div><p>${escapeHtml(site.architecture.intro)}</p></div>
-      <div class="architecture-grid">
-        ${renderList(site.architecture.stages, function (stage, index) {
-          return `<article class="architecture-card"><span class="architecture-index">${String(index + 1).padStart(2, "0")}</span><h3>${escapeHtml(stage.title)}</h3><p>${escapeHtml(stage.description)}</p></article>`;
-        })}
+  function renderMoreWork() {
+    const work = site.more.map(function (item) {
+      return {
+        title: item.title,
+        description: item.description,
+        category: item.category,
+        tags: item.tags
+      };
+    });
+
+    projects.filter(function (project) { return project.type === "poc"; }).forEach(function (project) {
+      work.push({
+        title: project.title,
+        description: project.summary,
+        category: "ai",
+        tags: project.tags
+      });
+    });
+
+    site.planned.forEach(function (item) {
+      work.push({
+        title: item.title,
+        description: item.description,
+        category: "ai",
+        status: item.status,
+        tags: []
+      });
+    });
+
+    return `<div class="other-projects-section">
+      <h3 class="other-projects-title">More Work</h3>
+      <p class="other-projects-subtitle">Additional projects and experiments.</p>
+      <div class="project-tabs" aria-label="Project areas">
+        <button class="project-tab active" type="button" aria-pressed="true" data-work-filter="data">Data &amp; Analytics</button>
+        <button class="project-tab" type="button" aria-pressed="false" data-work-filter="ai">AI &amp; Experiments</button>
       </div>
-    </section>`;
+      <div class="other-projects-grid">${work.map(renderMoreCard).join("")}</div>
+    </div>`;
   }
 
   function renderProjects() {
     const mainProjects = projects.filter(function (project) { return project.type === "project"; });
-    const proofOfConcepts = projects.filter(function (project) { return project.type === "poc"; });
     const flagship = mainProjects.length ? renderProject(mainProjects[0], 0, true) : "";
-    const featuredCards = mainProjects.slice(1).map(function (project, index) {
+    const featured = mainProjects.slice(1).map(function (project, index) {
       return renderProject(project, index + 1, false);
     }).join("");
-    const pocCards = proofOfConcepts.map(function (project, index) {
-      return renderProject(project, mainProjects.length + index, false);
-    }).join("");
-    const moreWork = renderList(site.more, function (item) {
-      return `<article class="more-card"><h3>${escapeHtml(item[0])}</h3><p>${escapeHtml(item[1])}</p></article>`;
-    });
+
     return `<section class="project-list" id="projects">
       <h2>Projects</h2>
-      <div class="project-intro">Selected work across data platforms, customer intelligence and reporting automation.</div>
-      ${flagship ? `<div class="flagship-section">${flagship}</div>` : ""}
-      ${featuredCards ? `<section class="featured-projects-section" aria-label="Selected case studies"><h3 class="featured-title">More case studies</h3><div class="featured-grid">${featuredCards}</div></section>` : ""}
-      ${pocCards ? `<section class="other-projects-section"><h3 class="other-projects-title">AI &amp; proof of concept</h3><p class="other-projects-subtitle">Experiments exploring how applied AI can support better business decisions.</p><div class="featured-grid">${pocCards}</div></section>` : ""}
-      ${moreWork ? `<section class="other-projects-section"><h3 class="other-projects-title">More work</h3><p class="other-projects-subtitle">Additional outcomes and applied machine-learning work.</p><div class="other-projects-grid">${moreWork}</div></section>` : ""}
-    </section>`;
-  }
-
-  function renderExpertise() {
-    return `<section class="content-section" id="expertise">
-      <div class="section-heading"><div><p class="section-kicker">Toolkit</p><h2>Tools for the whole data lifecycle</h2></div><p>Cloud platforms, engineering, analytics and governance practices used to deliver and operate data products.</p></div>
-      <div class="skills-columns">
-        ${renderList(site.skills, function (skill) {
-          const items = Array.isArray(skill.items) ? skill.items.map(escapeHtml).join(" · ") : "";
-          return `<article class="skills-card"><h3>${escapeHtml(skill.category)}</h3><p>${items}</p></article>`;
-        })}
-      </div>
-      ${site.planned && site.planned.length ? `<div class="roadmap-section"><h3 class="subsection-heading">On the roadmap</h3><div class="planned-grid">${renderList(site.planned, function (item) {
-        return `<article class="planned-card"><span class="status-label">${escapeHtml(item.status)}</span><h3>${escapeHtml(item.title)}</h3><p>${escapeHtml(item.description)}</p></article>`;
-      })}</div></div>` : ""}
-    </section>`;
-  }
-
-  function renderExperience() {
-    return `<section class="content-section" id="experience">
-      <div class="section-heading"><div><p class="section-kicker">Career</p><h2>Experience</h2></div></div>
-      <ol class="timeline">${renderList(site.experience, function (item) {
-        return `<li class="timeline-item"><time class="timeline-date">${escapeHtml(item[0])}</time><div class="timeline-content"><h3>${escapeHtml(item[1])}</h3></div></li>`;
-      })}</ol>
+      ${flagship}
+      ${featured ? `<div class="featured-projects-section"><h3 class="featured-title">Featured Projects</h3><div class="featured-grid">${featured}</div></div>` : ""}
+      ${renderMoreWork()}
     </section>`;
   }
 
   function renderContact() {
-    return `<section class="content-section" id="contact">
-      <div class="contact-panel">
-        <div><p class="section-kicker">Contact</p><h2>Let’s build something useful.</h2><p>Reach out to discuss data platforms, analytics engineering, or applied AI.</p></div>
-        <div class="contact-actions">
-          ${externalLink(`mailto:${site.email}`, "Email me ↗", "button primary")}
-          ${externalLink(site.linkedin, "LinkedIn ↗", "button")}
-        </div>
-      </div>
+    return `<section class="contact-section" id="contact">
+      <h2>Contact Me</h2>
+      <p>Prefer direct email?</p>
+      ${externalLink(`mailto:${site.email}`, site.email, "contact-email")}
     </section>`;
   }
 
   function renderFooter() {
-    return `<footer class="site-footer"><div class="footer-inner">
-      <span>© ${new Date().getFullYear()} ${escapeHtml(site.name)} · Built for impact.</span>
-      <div class="footer-links">${externalLink(site.github, "GitHub ↗", "")}${externalLink(site.linkedin, "LinkedIn ↗", "")}</div>
-    </div></footer>`;
+    return `<footer class="footer"><div class="footer-inner">© ${new Date().getFullYear()} ${escapeHtml(site.name)}</div></footer>`;
   }
 
   function applyTheme(theme) {
@@ -220,18 +235,14 @@
     const toggle = document.querySelector(".theme-toggle");
     if (toggle) {
       const nextTheme = theme === "dark" ? "light" : "dark";
-      toggle.setAttribute("aria-label", `Switch to ${nextTheme} theme`);
-      toggle.setAttribute("title", `Switch to ${nextTheme} theme`);
+      toggle.setAttribute("aria-label", `Switch to ${nextTheme} mode`);
+      toggle.setAttribute("title", `Switch to ${nextTheme} mode`);
       toggle.textContent = theme === "dark" ? "☼" : "☾";
     }
   }
 
   function setupInteractions() {
     const toggle = document.querySelector(".theme-toggle");
-    const menuButton = document.querySelector(".menu-toggle");
-    const navPanel = document.querySelector(".nav-panel");
-
-    applyTheme(document.documentElement.dataset.theme || "light");
     toggle.addEventListener("click", function () {
       const theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
       applyTheme(theme);
@@ -242,27 +253,24 @@
       }
     });
 
-    menuButton.addEventListener("click", function () {
-      const isOpen = menuButton.getAttribute("aria-expanded") === "true";
-      menuButton.setAttribute("aria-expanded", String(!isOpen));
-      menuButton.setAttribute("aria-label", isOpen ? "Open navigation menu" : "Close navigation menu");
-      menuButton.textContent = isOpen ? "☰" : "×";
-      navPanel.classList.toggle("is-open", !isOpen);
-    });
-
-    navPanel.querySelectorAll("a[href^='#']").forEach(function (link) {
-      link.addEventListener("click", function () {
-        navPanel.classList.remove("is-open");
-        menuButton.setAttribute("aria-expanded", "false");
-        menuButton.setAttribute("aria-label", "Open navigation menu");
-        menuButton.textContent = "☰";
+    document.querySelectorAll(".project-tab").forEach(function (button) {
+      button.addEventListener("click", function () {
+        const category = button.dataset.workFilter;
+        document.querySelectorAll(".project-tab").forEach(function (tab) {
+          const selected = tab === button;
+          tab.classList.toggle("active", selected);
+          tab.setAttribute("aria-pressed", String(selected));
+        });
+        document.querySelectorAll(".other-project-card").forEach(function (card) {
+          card.hidden = card.dataset.workCategory !== category;
+        });
       });
     });
   }
 
   function render() {
     document.title = `${site.name} | ${site.role}`;
-    app.innerHTML = `${renderHeader()}<main class="page-shell" id="main">${renderAbout()}${renderArchitecture()}${renderProjects()}${renderExpertise()}${renderExperience()}${renderContact()}</main>${renderFooter()}`;
+    app.innerHTML = `${renderHeader()}<main id="main">${renderAbout()}${renderProjects()}${renderContact()}</main>${renderFooter()}`;
     setupInteractions();
   }
 
