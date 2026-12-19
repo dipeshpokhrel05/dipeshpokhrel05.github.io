@@ -5,6 +5,7 @@ addProject({
   "role": "What you did.",
   "flow": ["Input", "Processing", "Output"],
   "outcome": "The result",
+  "tags": ["Technology", "Method"],
   "image": "",
   "link": ""
 });

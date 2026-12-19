@@ -4,12 +4,13 @@ addProject({
   "summary": "Configuration-driven processing and report delivery.",
   "role": "Developed the metadata-driven orchestration and distribution.",
   "flow": [
-    "Configuration",
-    "Databricks and Synapse",
-    "Warehouse",
-    "ERP, FTP, email"
+    "Metadata configuration",
+    "Databricks and Synapse orchestration",
+    "Report generation",
+    "ERP, FTP and stakeholder delivery"
   ],
   "outcome": "50+ automated reports",
+  "tags": ["Metadata-driven", "Databricks", "Synapse", "Automation", "Reporting"],
   "image": "",
   "link": ""
 });

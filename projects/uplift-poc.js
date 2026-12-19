@@ -6,9 +6,10 @@ addProject({
   "flow": [
     "Campaign data",
     "Uplift model",
-    "Compare with attribution"
+    "Compare campaign impact with attribution"
   ],
   "outcome": "Proof of concept",
+  "tags": ["Applied AI", "Campaigns", "Uplift modelling"],
   "image": "",
   "link": ""
 });
