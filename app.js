@@ -50,22 +50,14 @@
     }).join("")}</div>`;
   }
 
-  function renderProjectDetails(project) {
-    const role = project.role ? `<p><strong>My role.</strong> ${escapeHtml(project.role)}</p>` : "";
-    const flow = Array.isArray(project.flow) && project.flow.length
-      ? `<p><strong>Delivery flow.</strong> ${project.flow.map(escapeHtml).join(" → ")}</p>`
-      : "";
-    if (!role && !flow) return "";
-    return `<details class="project-details"><summary>Read the case study</summary><div class="project-detail">${role}${flow}</div></details>`;
-  }
-
   function renderProject(project, index, featured) {
     const imagePath = safeHref(project.image);
     const image = imagePath
       ? `<img class="${featured ? "flagship-image" : "featured-project-image"}" src="${escapeHtml(imagePath)}" alt="${escapeHtml(project.imageAlt || project.title)}" loading="lazy">`
       : "";
     const tags = renderTags(project.tags, featured ? "flagship-tags" : "featured-project-tags");
-    const link = project.link ? externalLink(project.link, "Project link →", "project-link") : "";
+    const caseStudyLink = externalLink(`case-study.html?project=${encodeURIComponent(project.slug)}`, "Read the case study", "project-link");
+    const projectLink = project.link ? externalLink(project.link, "Project link →", "project-link") : "";
     const label = project.type === "poc" ? "Proof of concept" : featured ? "Featured project" : `Project ${String(index + 1).padStart(2, "0")}`;
 
     return `<article class="${featured ? "flagship-card" : "featured-project-card"}">
@@ -80,8 +72,7 @@
         <dl class="project-metrics">
           <div class="project-metric"><dt>Outcome</dt><dd>${escapeHtml(project.outcome)}</dd></div>
         </dl>
-        ${renderProjectDetails(project)}
-        ${link ? `<div class="project-links">${link}</div>` : ""}
+        <div class="project-links">${caseStudyLink}${projectLink}</div>
       </div>
     </article>`;
   }
@@ -90,14 +81,16 @@
     const status = item.status ? `<span class="status-label">${escapeHtml(item.status)}</span>` : "";
     const tags = renderTags(item.tags, "other-tags");
     const hidden = item.category === "data" ? "" : " hidden";
+    const link = item.slug ? externalLink(`case-study.html?project=${encodeURIComponent(item.slug)}`, "Read the case study →", "other-link") : "";
     return `<article class="other-project-card" data-work-category="${escapeHtml(item.category)}"${hidden}>
-      ${status}<h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.description)}</p>${tags}
+      ${status}<h4>${escapeHtml(item.title)}</h4><p>${escapeHtml(item.description)}</p>${tags}${link ? `<div class="other-links">${link}</div>` : ""}
     </article>`;
   }
 
-  function renderHeader() {
+  function renderHeader(isCaseStudy) {
+    const home = isCaseStudy ? "index.html#top" : "#top";
     return `<header class="navbar">
-      <a class="navbar-logo" href="#top" aria-label="${escapeHtml(site.name)} home">${escapeHtml(site.name)}</a>
+      <a class="navbar-logo" href="${home}" aria-label="${escapeHtml(site.name)} home">${escapeHtml(site.name)}</a>
       <div class="navbar-right">
         <button class="theme-toggle" type="button" aria-label="Switch to dark mode" title="Switch theme">☾</button>
         ${iconLink(`mailto:${site.email}`, "Email", "✉")}
@@ -167,6 +160,11 @@
         title: item.title,
         description: item.description,
         category: item.category,
+        slug: item.slug,
+        role: item.role,
+        outcome: item.outcome,
+        flow: item.flow,
+        caseStudy: item.caseStudy,
         tags: item.tags
       };
     });
@@ -176,6 +174,7 @@
         title: project.title,
         description: project.summary,
         category: "ai",
+        slug: site.projectFiles[projects.indexOf(project)],
         tags: project.tags
       });
     });
@@ -202,7 +201,9 @@
   }
 
   function renderProjects() {
-    const mainProjects = projects.filter(function (project) { return project.type === "project"; });
+    const mainProjects = projects.map(function (project, index) {
+      return Object.assign({ slug: site.projectFiles[index] }, project);
+    }).filter(function (project) { return project.type === "project"; });
     const flagship = mainProjects.length ? renderProject(mainProjects[0], 0, true) : "";
     const featured = mainProjects.slice(1).map(function (project, index) {
       return renderProject(project, index + 1, false);
@@ -219,13 +220,117 @@
   function renderContact() {
     return `<section class="contact-section" id="contact">
       <h2>Contact Me</h2>
-      <p>Prefer direct email?</p>
-      ${externalLink(`mailto:${site.email}`, site.email, "contact-email")}
+      <form class="contact-form" id="contact-form">
+        <label for="contact-name">Your Name</label>
+        <input id="contact-name" name="name" autocomplete="name" required>
+        <label for="contact-email">Your Email</label>
+        <input id="contact-email" name="email" type="email" autocomplete="email" required>
+        <label for="contact-message">Your Message</label>
+        <textarea id="contact-message" name="message" rows="5" required></textarea>
+        <button class="contact-submit" type="submit">Send Message</button>
+        <p class="contact-status" id="contact-status" role="status"></p>
+        <p>Prefer direct email? ${externalLink(`mailto:${site.email}`, site.email, "contact-email")}</p>
+      </form>
     </section>`;
   }
 
   function renderFooter() {
     return `<footer class="footer"><div class="footer-inner">© ${new Date().getFullYear()} ${escapeHtml(site.name)}</div></footer>`;
+  }
+
+  function caseStudyContent(value, fallback) {
+    const content = value || fallback;
+    if (Array.isArray(content)) {
+      return `<ul>${content.map(function (item) { return `<li>${escapeHtml(item)}</li>`; }).join("")}</ul>`;
+    }
+    return `<p>${escapeHtml(content)}</p>`;
+  }
+
+  function findCaseStudy(slug) {
+    const index = site.projectFiles.indexOf(slug);
+    if (index >= 0 && projects[index]) {
+      return Object.assign({ slug: slug }, projects[index]);
+    }
+    const moreItem = site.more.find(function (item) { return item.slug === slug; });
+    if (moreItem) {
+      return {
+        slug: slug,
+        title: moreItem.title,
+        summary: moreItem.description,
+        outcome: moreItem.outcome || moreItem.description,
+        role: moreItem.role || "Add your role and responsibilities.",
+        tags: moreItem.tags || [],
+        flow: moreItem.flow || [],
+        caseStudy: moreItem.caseStudy || {}
+      };
+    }
+    return null;
+  }
+
+  function renderCaseStudy() {
+    const slug = new URLSearchParams(window.location.search).get("project");
+    const project = slug ? findCaseStudy(slug) : null;
+    if (!project) {
+      return `<main class="page-template" id="main"><p><a href="index.html#projects">← Back to Projects</a></p><h1 class="page-title">Case study not found</h1><p>Choose a project from the portfolio to view its case study.</p></main>`;
+    }
+
+    const details = project.caseStudy || {};
+    const stack = Array.isArray(project.tags) && project.tags.length ? project.tags.join(", ") : "[Add the tools and technologies used.]";
+    const context = details.context || "[Add the business context, stakeholders, and scope of this work.]";
+    const approach = Array.isArray(project.flow) && project.flow.length
+      ? `<ol class="case-study-steps">${project.flow.map(function (step) { return `<li>${escapeHtml(step)}</li>`; }).join("")}</ol>`
+      : caseStudyContent(details.approach, "[Describe the approach and the key decisions made.]");
+    const sections = [
+      { id: "problem", title: "The Problem", content: caseStudyContent(details.problem, "[Describe the problem, who it affected, and why it mattered.]") },
+      { id: "approach", title: "The Approach", content: approach },
+      { id: "implementation", title: "Implementation", content: caseStudyContent(details.implementation, "[Describe the architecture, tools, and important technical decisions.]") },
+      { id: "results", title: "Results", content: caseStudyContent(details.results || project.outcome, "[Add measured outcomes and supporting evidence.]") },
+      { id: "limitations", title: "Limitations", content: caseStudyContent(details.limitations, "[Document constraints, trade-offs, and what did not work.]") },
+      { id: "takeaways", title: "What I Took Away", content: caseStudyContent(details.takeaways, "[Add lessons learned and possible next steps.]") }
+    ];
+    const detailText = Object.keys(details).map(function (key) {
+      return Array.isArray(details[key]) ? details[key].join(" ") : details[key];
+    }).join(" ");
+    const words = `${project.summary} ${project.role} ${project.outcome} ${stack} ${context} ${detailText} ${(project.flow || []).join(" ")}`.split(/\s+/).length;
+    const readingTime = Math.max(1, Math.ceil(words / 200));
+    const metadata = [
+      ["ROLE", project.role || "[Add your role.]"],
+      ["STACK", stack],
+      ["CONTEXT", context],
+      ["OUTCOME", project.outcome || "[Add the outcome.]"]
+    ];
+
+    return `<main class="page-template" id="main">
+      <section>
+        <header class="page-header">
+          <a class="back-link" href="index.html#projects">← Back to Projects</a>
+          <p class="reading-time">${readingTime} min read</p>
+          <h1 class="page-title">${escapeHtml(project.title)}</h1>
+          <div class="project-meta">${metadata.map(function (item) {
+            return `<article class="project-meta-item"><strong>${escapeHtml(item[0])}</strong><p>${escapeHtml(item[1])}</p></article>`;
+          }).join("")}</div>
+        </header>
+        <div class="content-layout">
+          <aside class="table-of-contents">
+            <h2>Contents</h2>
+            <nav aria-label="Case study contents">${sections.map(function (section) {
+              return `<a href="#${section.id}">${escapeHtml(section.title)}</a>`;
+            }).join("")}</nav>
+          </aside>
+          <article class="page-content">
+            <p class="case-study-summary">${escapeHtml(project.summary)}</p>
+            ${sections.map(function (section) {
+              return `<section id="${section.id}"><h2>${escapeHtml(section.title)}</h2>${section.content}</section>`;
+            }).join("")}
+          </article>
+        </div>
+        <footer class="page-footer">
+          <div class="case-study-cta"><h2>Interested in this kind of work?</h2><p>Get in touch to discuss data platforms, analytics engineering, or applied AI.</p>${externalLink(`mailto:${site.email}`, "Contact me →", "contact-email")}</div>
+          <div class="page-navigation"><a href="index.html#projects">← Back to Projects</a></div>
+        </footer>
+        <button class="scroll-to-top" type="button" aria-label="Scroll to top">↑</button>
+      </section>
+    </main>`;
   }
 
   function applyTheme(theme) {
@@ -251,6 +356,33 @@
       }
     });
 
+    const contactForm = document.getElementById("contact-form");
+    if (contactForm) {
+      contactForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+        const formData = new FormData(contactForm);
+        const name = String(formData.get("name") || "").trim();
+        const email = String(formData.get("email") || "").trim();
+        const message = String(formData.get("message") || "").trim();
+        const subject = encodeURIComponent(`Portfolio inquiry from ${name}`);
+        const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\n${message}`);
+        document.getElementById("contact-status").textContent = "Opening your email application. If it does not open, email me directly.";
+        window.location.href = `mailto:${site.email}?subject=${subject}&body=${body}`;
+      });
+    }
+
+    const scrollToTop = document.querySelector(".scroll-to-top");
+    if (scrollToTop) {
+      const updateScrollButton = function () {
+        scrollToTop.classList.toggle("visible", window.scrollY > 400);
+      };
+      window.addEventListener("scroll", updateScrollButton, { passive: true });
+      scrollToTop.addEventListener("click", function () {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+      updateScrollButton();
+    }
+
     document.querySelectorAll(".project-tab").forEach(function (button) {
       button.addEventListener("click", function () {
         const category = button.dataset.workFilter;
@@ -267,8 +399,16 @@
   }
 
   function render() {
-    document.title = `${site.name} | ${site.role}`;
-    app.innerHTML = `${renderHeader()}<main id="main">${renderAbout()}${renderProjects()}${renderContact()}</main>${renderFooter()}`;
+    const isCaseStudy = document.body.dataset.page === "case-study";
+    if (isCaseStudy) {
+      const slug = new URLSearchParams(window.location.search).get("project");
+      const project = slug ? findCaseStudy(slug) : null;
+      document.title = project ? `${project.title} | ${site.name}` : `Case study | ${site.name}`;
+      app.innerHTML = `${renderHeader(true)}${renderCaseStudy()}${renderFooter()}`;
+    } else {
+      document.title = `${site.name} | ${site.role}`;
+      app.innerHTML = `${renderHeader(false)}<main id="main">${renderAbout()}${renderProjects()}${renderContact()}</main>${renderFooter()}`;
+    }
     setupInteractions();
   }
 
